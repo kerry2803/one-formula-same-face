@@ -13,6 +13,12 @@ def main():
     with open(path, encoding="utf-8") as f:
         written = f.read()
     assert written == ENTRY and 1 <= len(written) <= 1000, len(written)
+    # Second guard: raw bytes on disk must match ENTRY's UTF-8 encoding
+    # exactly (catches stray trailing newline / encoding drift).
+    with open(path, "rb") as f:
+        raw = f.read()
+    if raw != ENTRY.encode("utf-8"):
+        raise ValueError(f"entry.txt bytes differ from ENTRY ({len(raw)} bytes)")
 
 
 if __name__ == "__main__":
